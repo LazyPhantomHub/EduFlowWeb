@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DESIGN SYSTEM & THEMES --- */
+        :root { 
+            --primary: #4A90E2; 
+            --secondary: #50E3C2; 
+            --bg: #F4F7F6; 
+            --text: #2D3436; 
+            --white: #ffffff; 
+            --danger: #ff6b6b; 
+            --warning: #f1c40f; 
+            --border-color: #eeeeee;
+            --input-bg: #ffffff;
+            --legal-pad: #fff9c4;
+            --progress-bg: #e0e0e0;
+        }
+
+        [data-theme="dark"] {
+            --bg: #121212; 
+            --text: #e0e0e0; 
+            --white: #1e1e1e; 
+            --border-color: #333333;
+            --input-bg: #2d2d2d;
+            --legal-pad: #423d24;
+            --progress-bg: #333333;
+        }
+
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* --- BASE STYLES --- */
+        .card { 
+            background: var(--white); 
+            border-radius: 8px; 
+            padding: 25px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+            margin-bottom: 20px; 
+            transition: 0.3s; 
+            position: relative; 
+        }
+        
+        .btn { 
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            font-family: 'Poppins', sans-serif; 
+            font-weight: 600; 
+            transition: 0.3s; 
+            display: inline-flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 5px;
+        }
+        
+        .btn:hover { 
+            filter: brightness(1.1); 
+            transform: translateY(-2px); 
+        }
+        
+        .input-box { 
+            padding: 10px; 
+            border: 1px solid var(--border-color); 
+            background: var(--input-bg); 
+            color: var(--text); 
+            border-radius: 8px; 
+            font-family: 'Poppins'; 
+            margin-right: 10px; 
+            margin-bottom: 10px; 
+            width: auto; 
+            box-sizing: border-box;
+        }
+        
+        .delete-btn { 
+            color: var(--danger); 
+            transition: 0.2s; 
+            opacity: 0.7; 
+        }
+        
+        .delete-btn:hover { 
+            opacity: 1; 
+            transform: scale(1.1); 
+        }
+        
+        .card-delete { 
+            position: absolute; 
+            top: 15px; 
+            right: 15px; 
+            font-size: 1.2rem; 
+        }
+
+        /* --- PROGRESS BAR & CONFETTI --- */
+        .progress-container { 
+            width: 100%; 
+            background-color: var(--progress-bg); 
+            border-radius: 10px; 
+            margin: 15px 0 25px 0; 
+            overflow: hidden; 
+            height: 20px; 
+            position: relative;
+        }
+        
+        .progress-fill { 
+            height: 100%; 
+            background: linear-gradient(90deg, var(--secondary), var(--primary)); 
+            width: 0%; 
+            transition: width 0.5s ease-in-out; 
+        }
+        
+        .progress-text { 
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            font-size: 0.75rem; 
+            font-weight: 700; 
+            color: #fff; 
+            text-shadow: 0px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .confetti { 
+            position: fixed; 
+            top: -10px; 
+            width: 10px; 
+            height: 10px; 
+            z-index: 9999; 
+            animation: fall linear forwards; 
+            border-radius: 2px; 
+        }
+        
+        @keyframes fall { 
+            to { transform: translateY(105vh) rotate(720deg); } 
+        }
+
+        /* --- AMBIENT SOUND CONTROLS --- */
+        .ambient-controls { 
+            display: flex; 
+            justify-content: center; 
+            gap: 10px; 
+            margin-top: 20px; 
+            border-top: 1px solid var(--border-color); 
+            padding-top: 20px;
+        }
+        
+        .ambient-btn { 
+            background: var(--input-bg); 
+            color: var(--text); 
+            border: 2px solid var(--border-color); 
+            padding: 8px 15px; 
+            border-radius: 20px; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+            transition: 0.3s;
+        }
+        
+        .ambient-btn:hover, .ambient-btn.active { 
+            border-color: var(--primary); 
+            color: var(--primary); 
+            background: var(--border-color); 
+        }
+
+        /* --- NAVIGATION --- */
+        header { 
+            background: var(--white); 
+            padding: 15px 5%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+        }
+        
+        .logo-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+        }
+        
+        .logo { 
+            font-size: 1.8rem; 
+            font-weight: 700; 
+            color: var(--primary); 
+            margin: 0; 
+            text-decoration: none; 
+            user-select: none; 
+            transition: 0.2s; 
+        }
+        
+        .logo:hover { 
+            filter: brightness(1.1); 
+            transform: scale(1.02); 
+        }
+        
+        .logo span { 
+            color: var(--secondary); 
+        }
+        
+        .header-controls { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+        }
+        
+        .theme-toggle, .menu-toggle { 
+            font-size: 1.2rem; 
+            color: var(--text); 
+            background: none; 
+            border: none; 
+            outline: none; 
+            padding: 5px; 
+            transition: 0.2s;
+        }
+        
+        .menu-toggle { font-size: 1.5rem; }
+        .theme-toggle:hover, .menu-toggle:hover { color: var(--primary); }
+        
+        nav { 
+            position: absolute; 
+            top: 70px; 
+            right: 5%; 
+            background: var(--white); 
+            padding: 15px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+            border: 1px solid var(--border-color);
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+            min-width: 200px;
+            opacity: 0; 
+            pointer-events: none; 
+            transform: translateY(-10px); 
+            transition: all 0.3s ease;
+        }
+        
+        nav.open { 
+            opacity: 1; 
+            pointer-events: auto; 
+            transform: translateY(0); 
+        }
+        
+        nav a { 
+            text-decoration: none; 
+            color: var(--text); 
+            font-weight: 500; 
+            transition: 0.2s; 
+            font-size: 1rem; 
+            padding: 10px 15px; 
+            border-radius: 8px; 
+        }
+        
+        nav a:hover, nav a.active-link { 
+            background: var(--primary); 
+            color: white; 
+        }
+
+        /* --- ZEN MODE --- */
+        body.zen-mode header { display: none !important; }
+        body.zen-mode .container > section:not(#focus) { display: none !important; }
+        body.zen-mode #focus { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100vw; 
+            height: 100vh; 
+            background: var(--bg); 
+            z-index: 2000; 
+            padding: 5%; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        body.zen-mode .focus-container { grid-template-columns: 1fr; width: 100%; max-width: 800px;}
+        body.zen-mode .card { box-shadow: none; border: 1px solid var(--border-color); }
+        .zen-exit-btn { display: none; }
+        body.zen-mode .zen-exit-btn { 
+            display: inline-flex; 
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            z-index: 2001; 
+            background: var(--danger); 
+            color: white; 
+            border-radius: 20px; 
+            padding: 10px 20px; 
+            font-weight: bold; 
+            border: none;
+        }
+        body.zen-mode .zen-enter-btn { display: none; }
+
+        /* --- LAYOUT UTILITIES --- */
+        .container { padding: 40px 5%; max-width: 1300px; margin: auto; }
+        .section-title { margin: 0 0 20px 0; font-size: 1.8rem; border-bottom: 3px solid var(--secondary); display: inline-block; color: var(--primary); }
+        .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .page { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .table-responsive { overflow-x: auto; width: 100%; }
+        
+        /* SCROLLABLE TABLE FOR TRANSACTIONS */
+        .scrollable-table-container { max-height: 250px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; }
+        .scrollable-table-container table { margin-top: 0; }
+        .scrollable-table-container th { position: sticky; top: 0; background: var(--input-bg); z-index: 10; border-bottom: 2px solid var(--primary); }
+        
+        .editable { 
+            border-bottom: 1px dashed var(--text); 
+            padding: 2px 5px; 
+            border-radius: 4px; 
+            outline: none; 
+            transition: 0.2s; 
+            display: inline-block; 
+            min-width: 50px; 
+        }
+        .editable:hover, .editable:focus { 
+            background-color: var(--border-color); 
+            border-color: var(--secondary); 
+        }
+
+        /* --- GOOGLE-STYLE CALENDAR --- */
+        .calendar-card { grid-column: 1 / -1; } 
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 15px; color: var(--text); font-size: 1.3rem; flex-wrap: wrap; gap: 10px;}
+        .calendar-controls { display: flex; align-items: center; gap: 10px; }
+        #real-time-clock { color: var(--primary); font-size: 1.1rem; background: var(--border-color); padding: 5px 15px; border-radius: 20px; }
+        .day-names { display: grid; grid-template-columns: repeat(7, 1fr); font-weight: 700; font-size: 0.9rem; color: var(--primary); margin-bottom: 5px; text-align: center;}
+        .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-size: 1rem; text-align: right;}
+        .calendar-days div { padding: 5px; border: 1px solid var(--border-color); border-radius: 4px; min-height: 70px; display: flex; flex-direction: column; align-items: flex-end; transition: 0.2s;}
+        .calendar-days div:hover { background: var(--border-color); }
+        .calendar-days .today { background: var(--primary); color: white; font-weight: bold; border-color: var(--primary); box-shadow: 0 4px 8px rgba(0,0,0, 0.2);}
+        .event-tag { background: var(--warning); color: #000; font-size: 0.7rem; font-weight: 600; padding: 2px 5px; border-radius: 4px; margin-top: auto; align-self: flex-start; width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-sizing: border-box;}
+
+        /* --- WIDGETS & INFO --- */
+        .welcome-banner { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 40px 30px; border-radius: 12px;}
+        .welcome-banner h1 { margin: 0 0 10px 0; font-size: 2.2rem; }
+        .widget-title { font-size: 1.2rem; color: var(--primary); margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;}
+        .quote-text, .verse-text { font-style: italic; font-size: 1.1rem; line-height: 1.6; }
+        .quote-author, .verse-ref { margin-top: 15px; font-weight: 600; color: var(--primary); text-align: right; }
+        
+        .dev-card { text-align: center; padding: 20px; }
+        .dev-card img { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--secondary); margin-bottom: 10px; }
+        .dev-socials a { display: inline-block; transition: 0.2s; }
+        .dev-socials a:hover { transform: scale(1.1); filter: brightness(1.2); }
+        
+        .guide-list { line-height: 1.8; margin-top: 10px; }
+        .guide-list span { font-weight: 600; color: var(--primary); }
+
+        /* --- COMPONENT STYLES --- */
+        .subject-card h3 { color: var(--primary); margin-top: 0; margin-bottom: 10px; }
+        .schedule { color: #777; font-size: 0.9rem; margin-top: 10px; display: block; font-weight: 600; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; min-width: 500px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--primary); }
+        td .grade-input { width: 80px; text-align: center; margin-bottom: 0; }
+        
+        .status-badge { padding: 4px 10px; border-radius: 12px; color: white; font-size: 0.8rem; font-weight: 600; user-select: none; display: inline-block; text-align: center; min-width: 70px;}
+        .done { background: var(--secondary); color: #000; }
+        .pending { background: var(--warning); color: #000; }
+        .late { background: var(--danger); }
+        
+        .sticky-container { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; align-items: flex-start;}
+        .sticky-note { flex: 1; min-width: 200px; padding: 20px; box-shadow: 2px 4px 8px rgba(0,0,0,0.2); font-weight: 600; color: #000; border-radius: 2px; outline: none; transition: all 0.3s ease;}
+        .sticky-note.fade-out { opacity: 0; transform: scale(0.5) !important; }
+        
+        .focus-container { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .timer-display { font-size: 5rem; font-weight: 700; margin: 10px 0; color: var(--primary); text-align: center; font-variant-numeric: tabular-nums; border-bottom: 3px dashed transparent; display: inline-block; outline: none; transition: 0.2s;}
+        .timer-display:hover, .timer-display:focus { border-color: var(--secondary); background: var(--border-color); border-radius: 10px; padding: 0 15px;}
+        
+        .wellness-list { list-style: none; padding: 0; }
+        .wellness-list li { margin-bottom: 15px; font-weight: 600; transition: 0.2s; background: var(--input-bg); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); position: relative;}
+        .wellness-list li.completed { text-decoration: line-through; opacity: 0.5; }
+        
+        .action-card { text-align: center; transition: 0.3s; border: 1px solid var(--border-color); text-decoration: none; color: var(--text); display: block; padding: 20px; background: var(--white); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);}
+        .action-card:hover { border-color: var(--secondary); transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1);}
+        .action-card img { width: 50px; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto; }
+        
+        .legal-pad { background: var(--legal-pad); width: 100%; height: 200px; color: #333; border: none; padding: 15px; font-size: 16px; border-radius: 10px; box-shadow: inset 0 0 5px rgba(0,0,0,0.2); font-family: 'Poppins', sans-serif; resize: vertical; outline: none; }
+
+        @media (max-width: 768px) {
+            .focus-container { grid-template-columns: 1fr; }
+            .timer-display { font-size: 4rem; }
+            .calendar-days div { min-height: 50px; font-size: 0.8rem; padding: 2px; }
+            .event-tag { font-size: 0.55rem; padding: 1px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="zen-exit-btn" onclick="toggleZenMode()"><i class="fas fa-compress-arrows-alt"></i> &nbsp; Exit Zen Mode</button>
+
+    <header>
+        <div class="logo-container">
+            <a onclick="showPage('dashboard')" class="logo" title="Go to Dashboard">Edu<span>Flow</span></a>
+        </div>
+        <div class="header-controls">
+            <button class="theme-toggle" id="color-btn" title="Change Theme Color"><i class="fas fa-palette"></i></button>
+            <button class="theme-toggle" id="theme-btn" title="Toggle Dark/Light Mode"><i class="fas fa-moon"></i></button>
+            <button class="menu-toggle" id="menu-btn" title="Menu"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav id="nav-menu">
+            <a onclick="showPage('academics')" id="nav-academics"><i class="fas fa-book" style="margin-right: 8px; width: 20px;"></i> Academics</a>
+            <a onclick="showPage('gradecalc')" id="nav-gradecalc"><i class="fas fa-calculator" style="margin-right: 8px; width: 20px;"></i> Grade Calc</a>
+            <a onclick="showPage('tasks')" id="nav-tasks"><i class="fas fa-tasks" style="margin-right: 8px; width: 20px;"></i> Productivity</a>
+            <a onclick="showPage('focus')" id="nav-focus"><i class="fas fa-hourglass-half" style="margin-right: 8px; width: 20px;"></i> Focus Zone</a>
+            <a onclick="showPage('resources')" id="nav-resources"><i class="fas fa-folder-open" style="margin-right: 8px; width: 20px;"></i> Resources</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        
+        <section id="dashboard" class="page active">
+            <div class="card welcome-banner">
+                <h1 id="greeting-text">Welcome back, <span contenteditable="true" class="editable" id="user-name" style="border-bottom-color: white;" onblur="saveName()">Student</span>!</h1>
+                <p style="font-size: 1.1rem; opacity: 0.9;">Have a productive day. Here is your daily overview.</p>
+            </div>
+
+            <div class="grid-auto" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-bottom: 40px;">
+                <div class="card calendar-card">
+                    <h3 class="widget-title"><i class="far fa-calendar-alt"></i> Calendar</h3>
+                    <div class="calendar-header">
+                        <div class="calendar-controls">
+                            <button class="btn" id="prev-month" style="padding: 5px 15px;"><i class="fas fa-chevron-left"></i></button>
+                            <button class="btn" id="today-btn" style="padding: 5px 10px; font-size: 0.85rem; background: var(--secondary); color: var(--text);">Today</button>
+                            <span id="month-year" style="font-size: 1.5rem; display: inline-block; min-width: 160px; text-align: center;"></span>
+                            <button class="btn" id="next-month" style="padding: 5px 15px;"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                        <span id="real-time-clock">00:00:00 AM</span>
+                    </div>
+                    <div class="day-names"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+                    <div class="calendar-days" id="calendar-days"></div>
+                </div>
+
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    <h3 class="widget-title"><i class="fas fa-quote-left"></i> Quote of the Day</h3>
+                    <div class="quote-text" id="random-quote-text">"Loading quote..."</div>
+                    <div class="quote-author" id="random-quote-author"></div>
+                </div>
+
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    <h3 class="widget-title"><i class="fas fa-book-open"></i> Daily Verse</h3>
+                    <div class="verse-text" id="votd-text">Loading random verse...</div>
+                    <div class="verse-ref" id="votd-ref"></div>
+                </div>
+            </div>
+
+            <h2 class="section-title">The Info Center</h2>
+            
+            <div class="card">
+                <h3 style="margin-top: 0; color: var(--primary);"><i class="fas fa-map-signs"></i> How-To Guide (Specifications)</h3>
+                <ul class="guide-list">
+                    <li><span>Step 1: Initialize Your Semester (Academic Hub)</span> - Navigate to the Academic Hub. Click "Add Subject" to fill out your course details (Professor, Room, Schedule). Input your raw scores in the Grade Calculator to see your live Target GWA update automatically.</li>
+                    <li><span>Step 2: Organize Your Deadlines (Productivity Suite)</span> - Open the Productivity Suite to log upcoming assignments. Assign a Status Badge: Set to Pending (Yellow) initially. Check the Exam Countdown daily to prioritize which "Must Do" sticky note to tackle first.</li>
+                    <li><span>Step 3: Execute Focus Sessions (Focus Zone)</span> - When ready to study, trigger the Pomodoro Timer (25 mins). Toggle the Lofi Player for background ambiance. Follow the Self-Care Check reminders to stretch when the timer hits zero.</li>
+                    <li><span>Step 4: Manage External Assets (The Toolkit)</span> - Use the Digital Library cards to quickly jump to Research or AI tools. Log your daily spending in the Budget Tracker to ensure your "Allowance" stays in the green. Keep the Quick Notes area open for temporary ideas during lectures.</li>
+                </ul>
+            </div>
+
+            <div class="card" style="border-left: 5px solid var(--primary);">
+                <h3 style="margin-top: 0; color: var(--primary);"><i class="fas fa-info-circle"></i> About EduFlow</h3>
+                <p style="font-size: 1.1rem; line-height: 1.6;">The modern student isn't just juggling classes; they are managing a lifestyle. We built EduFlow to transform academic overwhelm into organized action. By centralizing grades, tasks, focus tools, and financial tracking, we empower students to reclaim their time and focus on what truly matters: learning without the stress.</p>
+            </div>
+
+            <h3 style="color: var(--primary); margin-top: 30px;">Meet the Developers</h3>
+            <div class="grid-auto" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+                
+                <div class="card dev-card">
+                    <img src="https://ui-avatars.com/api/?name=Lorraine+Bartolome&background=4A90E2&color=fff" alt="Lorraine">
+                    <h4 style="margin: 5px 0;">Lorraine Bartolome</h4>
+                    <p style="font-size: 0.8rem; color: var(--primary); font-weight: bold; margin: 0 0 5px 0;">Leader</p>
+                    <p style="font-size: 0.8rem; color: #666; margin: 0;">Lead Coder & Master Web Designer</p>
+                    <div class="dev-socials" style="margin-top: 15px;">
+                        <a href="https://www.facebook.com/luuurin" target="_blank" style="color: var(--primary); font-size: 1.5rem; text-decoration: none;"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+
+                <div class="card dev-card">
+                    <img src="https://ui-avatars.com/api/?name=Jade+Lacerna&background=50E3C2&color=fff" alt="Jade">
+                    <h4 style="margin: 5px 0;">Jade Lacerna</h4>
+                    <p style="font-size: 0.8rem; color: var(--primary); font-weight: bold; margin: 0 0 5px 0;">Member</p>
+                    <p style="font-size: 0.8rem; color: #666; margin: 0;">Academic Hub & Grade Calculator</p>
+                    <div class="dev-socials" style="margin-top: 15px;">
+                        <a href="https://www.facebook.com/jade.lacerna.171742" target="_blank" style="color: var(--primary); font-size: 1.5rem; text-decoration: none;"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+
+                <div class="card dev-card">
+                    <img src="https://ui-avatars.com/api/?name=Jeron+Infantado&background=ff6b6b&color=fff" alt="Jeron">
+                    <h4 style="margin: 5px 0;">Jeron Infantado</h4>
+                    <p style="font-size: 0.8rem; color: var(--primary); font-weight: bold; margin: 0 0 5px 0;">Member</p>
+                    <p style="font-size: 0.8rem; color: #666; margin: 0;">Task List & Exams Countdown</p>
+                    <div class="dev-socials" style="margin-top: 15px;">
+                        <a href="https://www.facebook.com/profile.php?id=61577207821198" target="_blank" style="color: var(--primary); font-size: 1.5rem; text-decoration: none;"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+
+                <div class="card dev-card">
+                    <img src="https://ui-avatars.com/api/?name=Francis+Marcojos&background=f1c40f&color=fff" alt="Francis">
+                    <h4 style="margin: 5px 0;">Francis Marcojos</h4>
+                    <p style="font-size: 0.8rem; color: var(--primary); font-weight: bold; margin: 0 0 5px 0;">Member</p>
+                    <p style="font-size: 0.8rem; color: #666; margin: 0;">Digital Toolkit, Budget & Notes</p>
+                    <div class="dev-socials" style="margin-top: 15px;">
+                        <a href="https://www.facebook.com/skupidupy" target="_blank" style="color: var(--primary); font-size: 1.5rem; text-decoration: none;"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+
+                <div class="card dev-card">
+                    <img src="https://ui-avatars.com/api/?name=Ian+Gabon&background=8e44ad&color=fff" alt="Ian">
+                    <h4 style="margin: 5px 0;">Ian P. Gabon</h4>
+                    <p style="font-size: 0.8rem; color: var(--primary); font-weight: bold; margin: 0 0 5px 0;">Member</p>
+                    <p style="font-size: 0.8rem; color: #666; margin: 0;">Focus Zone & Timer</p>
+                    <div class="dev-socials" style="margin-top: 15px;">
+                        <a href="https://www.facebook.com/profile.php?id=61583631694164" target="_blank" style="color: var(--primary); font-size: 1.5rem; text-decoration: none;"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+
+                <div class="card dev-card">
+                    <img src="https://ui-avatars.com/api/?name=Hanz+Carlos&background=2D3436&color=fff" alt="Hanz">
+                    <h4 style="margin: 5px 0;">Hanz Raphael Carlos</h4>
+                    <p style="font-size: 0.8rem; color: var(--primary); font-weight: bold; margin: 0 0 5px 0;">Member</p>
+                    <p style="font-size: 0.8rem; color: #666; margin: 0;">Documentation & UX Guide</p>
+                    <div class="dev-socials" style="margin-top: 15px;">
+                        <a href="https://www.facebook.com/hanz.carlos.923" target="_blank" style="color: var(--primary); font-size: 1.5rem; text-decoration: none;"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px dashed var(--border-color); display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                <button class="btn" style="background-color: var(--primary);" onclick="exportData()"><i class="fas fa-download"></i> Backup / Export Data</button>
+                <input type="file" id="import-file" style="display:none" onchange="importData(event)">
+                <button class="btn" style="background-color: var(--secondary); color: var(--text);" onclick="document.getElementById('import-file').click()"><i class="fas fa-upload"></i> Import Data</button>
+                <button class="btn" style="background-color: var(--danger);" onclick="resetSemester()"><i class="fas fa-exclamation-triangle"></i> Reset Semester</button>
+            </div>
+        </section>
+
+        <section id="academics" class="page">
+            <h2 class="section-title">Subjects</h2>
+            <div style="margin-bottom: 20px;">
+                <input type="text" id="new-subject-name" class="input-box" placeholder="Subject Name...">
+                <button class="btn" onclick="addSubject()">+ Add Subject</button>
+            </div>
+            <div class="grid-auto" id="subject-grid">
+                </div>
+        </section>
+
+        <section id="gradecalc" class="page">
+            <h2 class="section-title">Grade Calculator & GWA</h2>
+            
+            <div class="card" style="border-top: 4px solid var(--primary); background: linear-gradient(135deg, rgba(74, 144, 226, 0.05) 0%, rgba(80, 227, 194, 0.05) 100%);">
+                <h3 style="margin-top: 0; color: var(--primary);">Overall GWA Summary</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <p style="font-size: 1.1rem; margin: 0;"><strong>Target GWA:</strong> <span contenteditable="true" class="editable" style="color: var(--primary); font-weight: bold;">1.25</span></p>
+                    <p style="font-size: 1.5rem; margin: 0;"><strong>Current GWA:</strong> <span id="overall-gwa" style="color: var(--primary); font-weight: bold; background: var(--white); padding: 5px 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">0.00</span></p>
+                </div>
+            </div>
+
+            <button class="btn" onclick="addCalculator()" style="margin-bottom: 20px;">+ Add Subject Calculator</button>
+            
+            <div id="calculators-container" class="grid-auto">
+                </div>
+        </section>
+        <section id="tasks" class="page">
+            <h2 class="section-title">Productivity</h2>
+            
+            <div class="card">
+                <h3 style="margin-top: 0; color: var(--primary);"><i class="fas fa-calendar-check"></i> Exam Countdowns</h3>
+                <p style="color: #666; font-size: 0.85rem; margin-bottom: 15px;">Set your exam dates below to automatically start the countdown.</p>
+                <div class="grid-auto" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); text-align: center;">
+                    <div style="padding: 15px; border: 1px solid var(--border-color); border-radius: 8px;">
+                        <h4 style="margin: 0 0 10px 0;">Prelims</h4>
+                        <div class="timer-display" id="prelim-days" style="font-size: 3rem; border:none; cursor: default;">--</div>
+                        <input type="date" class="input-box" style="margin-top: 10px; width: 100%; padding: 5px;" onchange="setExamDate('prelim', this.value)" id="prelim-date-input">
+                    </div>
+                    <div style="padding: 15px; border: 1px solid var(--border-color); border-radius: 8px;">
+                        <h4 style="margin: 0 0 10px 0;">Midterms</h4>
+                        <div class="timer-display" id="midterm-days" style="font-size: 3rem; border:none; cursor: default;">--</div>
+                        <input type="date" class="input-box" style="margin-top: 10px; width: 100%; padding: 5px;" onchange="setExamDate('midterm', this.value)" id="midterm-date-input">
+                    </div>
+                    <div style="padding: 15px; border: 1px solid var(--border-color); border-radius: 8px;">
+                        <h4 style="margin: 0 0 10px 0;">Finals</h4>
+                        <div class="timer-display" id="finals-days" style="font-size: 3rem; border:none; cursor: default;">--</div>
+                        <input type="date" class="input-box" style="margin-top: 10px; width: 100%; padding: 5px;" onchange="setExamDate('finals', this.value)" id="finals-date-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top: 0; color: var(--primary);"><i class="fas fa-sticky-note"></i> Priority Sticky Notes</h3>
+                <div style="margin-bottom: 15px;">
+                    <input type="text" id="new-sticky-text" class="input-box" placeholder="Quick reminder...">
+                    <button class="btn" onclick="addStickyNote()">+ Add Note</button>
+                </div>
+                <div class="sticky-container" id="sticky-container"></div>
+            </div>
+
+            <div class="progress-container"><div class="progress-fill" id="task-progress"></div><div class="progress-text" id="task-progress-text">0% Done</div></div>
+
+            <div style="margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px;">
+                <input type="text" id="new-task-name" class="input-box" placeholder="Task Name..." style="flex: 1; min-width: 150px; margin:0;">
+                <input type="text" id="new-task-subject" class="input-box" placeholder="Subject..." style="flex: 1; min-width: 150px; margin:0;">
+                <input type="date" id="new-task-date" class="input-box" style="margin:0;">
+                <button class="btn" onclick="addTask()">+ Add Task</button>
+            </div>
+            
+            <div class="card">
+                <div style="margin-bottom: 15px;">
+                    <strong>Sort By:</strong>
+                    <select id="sort-tasks" class="input-box" onchange="sortTasks()" style="padding: 5px; margin-left: 10px;">
+                        <option value="original">Added First</option>
+                        <option value="name">Task Name (A-Z)</option>
+                        <option value="date">Due Date</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Task</th><th>Subject</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="task-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section id="focus" class="page">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="section-title">Focus Zone</h2>
+                <button class="btn zen-enter-btn" style="background: var(--text);" onclick="toggleZenMode()"><i class="fas fa-expand-arrows-alt"></i> Zen Mode</button>
+            </div>
+            <div class="focus-container">
+                <div class="card" style="text-align: center;">
+                    <p style="font-size: 0.8rem; color: #666; margin: 0;">Click the time to edit (MM:SS)</p>
+                    <div class="timer-display" id="timer-display" contenteditable="true" title="Click to type a custom time">25:00</div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn" id="start-btn">Start</button>
+                        <button class="btn" id="pause-btn" style="background: var(--text);">Pause</button>
+                        <button class="btn" id="reset-btn" style="background: #ccc; color: #000;">Reset</button>
+                    </div>
+                    <div class="ambient-controls">
+                        <button class="ambient-btn" onclick="toggleAmbient('rain', this)">🌧️ Rain</button>
+                        <button class="ambient-btn" onclick="toggleAmbient('cafe', this)">☕ Café</button>
+                        <button class="ambient-btn" onclick="toggleAmbient('stream', this)">🌊 Stream</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Self-Care Check</h3>
+                    <input type="text" id="new-care-item" class="input-box" style="width:100%" placeholder="Add habit...">
+                    <button class="btn" onclick="addSelfCare()" style="width:100%; margin-top:5px;">Add</button>
+                    <ul class="wellness-list" id="wellness-list" style="margin-top:15px;"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="resources" class="page">
+            <h2 class="section-title">🌌 Toolkit: Resources & Budget</h2>
+            
+            <div class="card">
+                <h3 style="margin-top: 0; color: var(--primary);">📚 Digital Library</h3>
+                <div class="grid-auto" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-bottom: 10px;">
+                    <div class="action-card" onclick="window.open('https://scholar.google.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/300/300221.png" alt="Google Scholar">Google Scholar
+                    </div>
+                    <div class="action-card" onclick="window.open('https://www.canva.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png" alt="Canva">Canva
+                    </div>
+                    <div class="action-card" onclick="window.open('https://chat.openai.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png" alt="ChatGPT">ChatGPT
+                    </div>
+                    <div class="action-card" onclick="window.open('https://teams.microsoft.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/5968/5968885.png" alt="MS Teams">MS Teams
+                    </div>
+                    <div class="action-card" onclick="window.open('https://drive.google.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" alt="Google Drive">Google Drive
+                    </div>
+                    <div class="action-card" onclick="window.open('https://docs.google.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2991/2991112.png" alt="Google Docs">Google Docs
+                    </div>
+                    <div class="action-card" onclick="window.open('https://github.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/733/733553.png" alt="GitHub">GitHub
+                    </div>
+                    <div class="action-card" onclick="window.open('https://youtube.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png" alt="YouTube">YouTube
+                    </div>
+                    <div class="action-card" onclick="window.open('https://notion.so')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/5968/5968700.png" alt="Notion">Notion
+                    </div>
+                    <div class="action-card" onclick="window.open('https://trello.com')">
+                        <img src="https://cdn-icons-png.flaticon.com/512/5968/5968853.png" alt="Trello">Trello
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="budget-tracker-card">
+                <h3 style="margin-top: 0; color: var(--primary);">💰 Budget Tracker</h3>
+                
+                <div class="grid-auto" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 20px; text-align: center;">
+                    <div style="padding: 15px; background: rgba(80, 227, 194, 0.1); border-radius: 8px; border: 1px solid var(--secondary);">
+                        <h4 style="margin: 0 0 5px 0;">Total Income</h4>
+                        <div id="total-income" style="font-size: 1.5rem; font-weight: bold; color: var(--secondary);">₱0.00</div>
+                    </div>
+                    <div style="padding: 15px; background: rgba(255, 107, 107, 0.1); border-radius: 8px; border: 1px solid var(--danger);">
+                        <h4 style="margin: 0 0 5px 0;">Total Expenses</h4>
+                        <div id="total-expense" style="font-size: 1.5rem; font-weight: bold; color: var(--danger);">₱0.00</div>
+                    </div>
+                    <div style="padding: 15px; background: rgba(74, 144, 226, 0.1); border-radius: 8px; border: 1px solid var(--primary);">
+                        <h4 style="margin: 0 0 5px 0;">Remaining Balance</h4>
+                        <div id="total-balance" style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">₱0.00</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 10px;">
+                    <select id="budget-type" class="input-box" style="margin:0;">
+                        <option value="income">Income (Allowance, etc.)</option>
+                        <option value="expense">Expense (Food, Transpo, etc.)</option>
+                    </select>
+                    <input type="text" id="budget-desc" class="input-box" placeholder="Description..." style="flex: 1; min-width: 150px; margin:0;">
+                    <input type="number" id="budget-amount" class="input-box" placeholder="Amount (₱)" style="width: 120px; margin:0;">
+                    <button class="btn" onclick="addBudgetItem()">+ Add</button>
+                </div>
+
+                <div class="table-responsive scrollable-table-container">
+                    <table id="budget-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="budget-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top: 0; color: var(--primary);">📝 Quick Notes</h3>
+                <textarea class="legal-pad" id="quick-notes" placeholder="Jot down your ideas here..."></textarea>
+            </div>
+        </section>
+        </div>
+
+    <style id="dynamic-cursor-style"></style>
+    
+    <audio id="alarmSound" src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3" preload="auto"></audio>
+    <audio id="audio-rain" src="https://assets.mixkit.co/active_storage/sfx/2393/2393-preview.mp3" loop preload="auto"></audio>
+    <audio id="audio-cafe" src="https://assets.mixkit.co/active_storage/sfx/2005/2005-preview.mp3" loop preload="auto"></audio>
+    <audio id="audio-stream" src="https://assets.mixkit.co/active_storage/sfx/2485/2485-preview.mp3" loop preload="auto"></audio>
+
+    <script>
+        // --- 1. DYNAMIC GREETING & NAME ---
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let greeting = 'Good evening';
+            
+            if (hour >= 5 && hour < 12) {
+                greeting = 'Good morning';
+            } else if (hour >= 12 && hour < 18) {
+                greeting = 'Good afternoon';
+            }
+            
+            const savedName = localStorage.getItem('eduUserName') || 'Student';
+            document.getElementById('greeting-text').innerHTML = `${greeting}, <span contenteditable="true" class="editable" id="user-name" style="border-bottom-color: white;" onblur="saveName()">${savedName}</span>!`;
+        }
+        
+        window.saveName = function() { 
+            localStorage.setItem('eduUserName', document.getElementById('user-name').innerText); 
+        }
+        
+        updateGreeting();
+
+        // --- 2. ZEN MODE LOGIC ---
+        window.toggleZenMode = function() { 
+            document.body.classList.toggle('zen-mode'); 
+        }
+
+        // --- 3. EXPORT / IMPORT DATA ---
+        window.exportData = function() {
+            const dataToExport = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('edu') || key.startsWith('jade') || key.startsWith('prelim') || key.startsWith('midterm') || key.startsWith('finals') || key === 'theme' || key === 'themeColorIndex') {
+                    dataToExport[key] = localStorage.getItem(key);
+                }
+            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataToExport));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "EduFlow_Backup.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        window.importData = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    for (const key in importedData) { 
+                        localStorage.setItem(key, importedData[key]); 
+                    }
+                    alert('Data imported successfully! The page will now reload.');
+                    location.reload();
+                } catch (err) { 
+                    alert('Error importing data. Make sure it is a valid EduFlow Backup file.'); 
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- 4. CONFETTI LOGIC ---
+        let confettiTriggered = false;
+        function triggerConfetti() {
+            if(confettiTriggered) return;
+            confettiTriggered = true;
+            for(let i=0; i<50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.backgroundColor = ['#4A90E2', '#50E3C2', '#ff6b6b', '#f1c40f'][Math.floor(Math.random()*4)];
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 5000);
+            }
+            setTimeout(() => { confettiTriggered = false; }, 6000);
+        }
+
+        // --- THEMES, DYNAMIC CURSOR & NAVIGATION ---
+        const themes = [ 
+            { name: 'blue', p: '#4A90E2', s: '#50E3C2' }, 
+            { name: 'matcha', p: '#7cb342', s: '#8bc34a' }, 
+            { name: 'lavender', p: '#9b59b6', s: '#e056fd' }, 
+            { name: 'rose', p: '#e84393', s: '#ff7675' } 
+        ];
+        
+        let currentThemeIndex = parseInt(localStorage.getItem('themeColorIndex')) || 0;
+        
+        function updateCursorStyle(primaryHex, secondaryHex) {
+            const p = encodeURIComponent(primaryHex);
+            const s = encodeURIComponent(secondaryHex);
+            const defaultCursor = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='${p}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z'></path></svg>") 0 24, auto`;
+            const pointerCursor = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='${s}' stroke='%232D3436' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z'></path></svg>") 0 24, pointer`;
+            
+            document.getElementById('dynamic-cursor-style').innerHTML = `
+                body { cursor: ${defaultCursor}; }
+                a, button, .editable, .action-card, .status-badge, select, input, .logo, .calendar-days div, .menu-toggle, .delete-btn, .timer-display { cursor: ${pointerCursor} !important; }
+            `;
+        }
+
+        function applyColorTheme(index) { 
+            document.documentElement.style.setProperty('--primary', themes[index].p); 
+            document.documentElement.style.setProperty('--secondary', themes[index].s); 
+            updateCursorStyle(themes[index].p, themes[index].s);
+        }
+        applyColorTheme(currentThemeIndex);
+
+        document.getElementById('color-btn').addEventListener('click', () => { 
+            currentThemeIndex = (currentThemeIndex + 1) % themes.length; 
+            localStorage.setItem('themeColorIndex', currentThemeIndex); 
+            applyColorTheme(currentThemeIndex); 
+        });
+
+        const themeBtn = document.getElementById('theme-btn');
+        if (localStorage.getItem('theme') === 'dark') { 
+            document.body.setAttribute('data-theme', 'dark'); 
+            themeBtn.innerHTML = '<i class="fas fa-sun"></i>'; 
+        }
+        
+        themeBtn.addEventListener('click', () => {
+            if(document.body.getAttribute('data-theme') === 'dark') { 
+                document.body.removeAttribute('data-theme'); 
+                localStorage.setItem('theme', 'light'); 
+                themeBtn.innerHTML = '<i class="fas fa-moon"></i>'; 
+            } else { 
+                document.body.setAttribute('data-theme', 'dark'); 
+                localStorage.setItem('theme', 'dark'); 
+                themeBtn.innerHTML = '<i class="fas fa-sun"></i>'; 
+            }
+        });
+
+        const menuBtn = document.getElementById('menu-btn');
+        const navMenu = document.getElementById('nav-menu');
+        
+        menuBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
+        document.addEventListener('click', (e) => { 
+            if (!menuBtn.contains(e.target) && !navMenu.contains(e.target)) navMenu.classList.remove('open'); 
+        });
+
+        window.showPage = function(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('nav a').forEach(l => l.classList.remove('active-link'));
+            document.getElementById(pageId).classList.add('active');
+            const navLink = document.getElementById('nav-' + pageId);
+            if(navLink) navLink.classList.add('active-link');
+            navMenu.classList.remove('open'); 
+            window.scrollTo(0, 0);
+        }
+
+        // --- PROGRESS BAR ---
+        window.updateTaskProgress = function() {
+            const taskTable = document.getElementById('task-body');
+            if(!taskTable) return;
+            const totalTasks = taskTable.querySelectorAll('tr').length;
+            const doneTasks = taskTable.querySelectorAll('.status-badge.done').length;
+            const fill = document.getElementById('task-progress');
+            const text = document.getElementById('task-progress-text');
+            
+            if (totalTasks === 0) {
+                fill.style.width = '0%'; 
+                text.textContent = 'Add tasks to start tracking!';
+            } else {
+                const percentage = Math.round((doneTasks / totalTasks) * 100);
+                fill.style.width = percentage + '%';
+                if (percentage === 100) {
+                    text.textContent = '🎉 100% All tasks done!';
+                    triggerConfetti();
+                } else {
+                    text.textContent = `${percentage}% Completed Today`;
+                }
+            }
+        }
+
+        // --- UNIVERSAL AUTO-SAVE ---
+        document.addEventListener('input', function(e) { 
+            if(e.target.tagName === 'INPUT') e.target.setAttribute('value', e.target.value); 
+            saveDashboardState(); 
+        });
+        
+        document.addEventListener('keyup', saveDashboardState);
+        
+        document.addEventListener('click', (e) => { 
+            if(e.target.classList.contains('delete-btn') || e.target.classList.contains('status-badge')) { 
+                setTimeout(() => { saveDashboardState(); updateTaskProgress(); }, 100); 
+            } 
+        });
+
+        function saveDashboardState() {
+            if(document.getElementById('subject-grid')) localStorage.setItem('eduSubjects', document.getElementById('subject-grid').innerHTML);
+            if(document.getElementById('calculators-container')) localStorage.setItem('eduCalcs', document.getElementById('calculators-container').innerHTML);
+            if(document.getElementById('task-body')) localStorage.setItem('eduTasks', document.getElementById('task-body').innerHTML);
+            if(document.getElementById('sticky-container')) localStorage.setItem('eduSticky', document.getElementById('sticky-container').innerHTML);
+            
+            if(document.getElementById('prelim-date-input')) localStorage.setItem('prelimInput', document.getElementById('prelim-date-input').value);
+            if(document.getElementById('midterm-date-input')) localStorage.setItem('midtermInput', document.getElementById('midterm-date-input').value);
+            if(document.getElementById('finals-date-input')) localStorage.setItem('finalsInput', document.getElementById('finals-date-input').value);
+            
+            if(document.getElementById('wellness-list')) localStorage.setItem('eduWellness', document.getElementById('wellness-list').innerHTML);
+            if(document.getElementById('budget-body')) localStorage.setItem('eduBudget', document.getElementById('budget-body').innerHTML);
+        }
+
+        function loadDashboardState() {
+            const defSubj = `<div class="card subject-card"><i class="fas fa-times card-delete delete-btn" onclick="this.parentElement.remove(); saveDashboardState();"></i><h3 contenteditable="true" class="editable">Math 101</h3><p><strong>Prof:</strong> <span contenteditable="true" class="editable">Prof. Bautista</span></p><p><strong>Room:</strong> <span contenteditable="true" class="editable">202</span></p><span class="schedule"><i class="far fa-clock"></i> <span contenteditable="true" class="editable">MWF 9:00 AM</span></span></div><div class="card subject-card"><i class="fas fa-times card-delete delete-btn" onclick="this.parentElement.remove(); saveDashboardState();"></i><h3 contenteditable="true" class="editable">English 102</h3><p><strong>Prof:</strong> <span contenteditable="true" class="editable">Prof. De guzman</span></p><p><strong>Room:</strong> <span contenteditable="true" class="editable">203</span></p><span class="schedule"><i class="far fa-clock"></i> <span contenteditable="true" class="editable">TTh 10:30 AM</span></span></div><div class="card subject-card"><i class="fas fa-times card-delete delete-btn" onclick="this.parentElement.remove(); saveDashboardState();"></i><h3 contenteditable="true" class="editable">Science 103</h3><p><strong>Prof:</strong> <span contenteditable="true" class="editable">Prof. Sarmiento</span></p><p><strong>Room:</strong> <span contenteditable="true" class="editable">204</span></p><span class="schedule"><i class="far fa-clock"></i> <span contenteditable="true" class="editable">MWF 1:00 PM</span></span></div>`;
+            
+            const defCalc = `
+            <div class="card calc-card">
+                <i class="fas fa-times card-delete delete-btn" onclick="this.parentElement.remove(); updateOverallGWA(); saveDashboardState();"></i>
+                <h3 contenteditable="true" class="editable" style="color: var(--primary); margin-top: 0;">Math 101</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Activity / Quiz</th><th>Score (Percentage)</th><th></th></tr></thead>
+                        <tbody class="grade-body">
+                            <tr><td><span contenteditable="true" class="editable">Quiz 1</span></td><td><input type="number" class="input-box grade-input" value="95" max="100"></td><td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); updateOverallGWA(); saveDashboardState();"></i></td></tr>
+                            <tr><td><span contenteditable="true" class="editable">Activity 1</span></td><td><input type="number" class="input-box grade-input" value="88" max="100"></td><td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); updateOverallGWA(); saveDashboardState();"></i></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn" onclick="addGradeRow(this)" style="margin-top: 15px; background: var(--secondary); color: var(--text); padding: 5px 15px; font-size: 0.8rem;">+ Add Activity / Quiz</button>
+                <div style="text-align: right; margin-top: 10px; font-size: 1.2rem; font-weight: bold;">Subject Avg: <span class="subj-avg" style="color: var(--primary);">0.00</span></div>
+            </div>`;
+
+            const defTasks = `<tr data-id="1"><td class="task-name">Research Paper</td><td>Science 103</td><td class="task-date">2026-10-30</td><td><span class="status-badge pending" onclick="toggleStatus(this)">Pending</span></td><td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); saveDashboardState();"></i></td></tr>`;
+            const defSticky = `<div class="sticky-note" style="background: #FFF3CD; transform: rotate(-2deg);" contenteditable="true">Finish Lab! Must do today!</div>`;
+            const defWell = `<li onclick="this.classList.toggle('completed')">💧 Drink Water <i class="fas fa-times delete-btn" style="float:right;" onclick="event.stopPropagation(); this.parentElement.remove(); saveDashboardState();"></i></li>`;
+            
+            // Auto date for initial budget
+            const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const defBudget = `
+                <tr><td><span style="color: #888; font-size: 0.85rem;">${todayStr}</span></td><td><span style="color: var(--secondary); font-weight: bold;">Income</span></td><td><span contenteditable="true" class="editable">Weekly Allowance</span></td><td><span class="budget-amt" data-type="income" data-val="1500">+₱1500.00</span></td><td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); updateBudgetTotals(); saveDashboardState();"></i></td></tr>
+                <tr><td><span style="color: #888; font-size: 0.85rem;">${todayStr}</span></td><td><span style="color: var(--danger); font-weight: bold;">Expense</span></td><td><span contenteditable="true" class="editable">Lunch</span></td><td><span class="budget-amt" data-type="expense" data-val="150">-₱150.00</span></td><td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); updateBudgetTotals(); saveDashboardState();"></i></td></tr>
+            `;
+
+            if(document.getElementById('subject-grid')) document.getElementById('subject-grid').innerHTML = localStorage.getItem('eduSubjects') || defSubj;
+            if(document.getElementById('calculators-container')) document.getElementById('calculators-container').innerHTML = localStorage.getItem('eduCalcs') || defCalc;
+            if(document.getElementById('task-body')) document.getElementById('task-body').innerHTML = localStorage.getItem('eduTasks') || defTasks;
+            if(document.getElementById('sticky-container')) document.getElementById('sticky-container').innerHTML = localStorage.getItem('eduSticky') || defSticky;
+            
+            if(localStorage.getItem('prelimInput')) { 
+                const el = document.getElementById('prelim-date-input');
+                if(el) { el.value = localStorage.getItem('prelimInput'); setExamDate('prelim', el.value); }
+            }
+            if(localStorage.getItem('midtermInput')) { 
+                const el = document.getElementById('midterm-date-input');
+                if(el) { el.value = localStorage.getItem('midtermInput'); setExamDate('midterm', el.value); }
+            }
+            if(localStorage.getItem('finalsInput')) { 
+                const el = document.getElementById('finals-date-input');
+                if(el) { el.value = localStorage.getItem('finalsInput'); setExamDate('finals', el.value); }
+            }
+
+            if(document.getElementById('wellness-list')) document.getElementById('wellness-list').innerHTML = localStorage.getItem('eduWellness') || defWell;
+            if(document.getElementById('budget-body')) document.getElementById('budget-body').innerHTML = localStorage.getItem('eduBudget') || defBudget;
+            
+            document.querySelectorAll('.sticky-note').forEach(attachStickyListener);
+            updateTaskProgress(); 
+            updateOverallGWA();
+            if(window.updateBudgetTotals) updateBudgetTotals();
+        }
+        
+        window.resetSemester = function() {
+            if(confirm("🚨 WARNING: Are you sure you want to reset the semester? This will permanently delete all tasks, grades, budgets, and subjects!")) {
+                localStorage.removeItem('eduSubjects'); 
+                localStorage.removeItem('eduCalcs');
+                localStorage.removeItem('eduTasks'); 
+                localStorage.removeItem('eduSticky');
+                localStorage.removeItem('prelimInput'); 
+                localStorage.removeItem('midtermInput'); 
+                localStorage.removeItem('finalsInput');
+                localStorage.removeItem('eduWellness'); 
+                localStorage.removeItem('eduEvents'); 
+                localStorage.removeItem('eduNotes');
+                localStorage.removeItem('eduBudget'); 
+                location.reload(); 
+            }
+        };
+
+        // --- CALENDAR & WIDGET LOGIC ---
+        setInterval(() => { 
+            const clockEl = document.getElementById('real-time-clock');
+            if(clockEl) clockEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); 
+        }, 1000);
+
+        let calendarEvents = JSON.parse(localStorage.getItem('eduEvents')) || {};
+        let d = new Date();
+        let cMonth = d.getMonth();
+        let cYear = d.getFullYear();
+
+        window.renderCalendar = function() {
+            const mNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const monthYearEl = document.getElementById('month-year');
+            const daysContainer = document.getElementById('calendar-days');
+            
+            if(!monthYearEl || !daysContainer) return; 
+
+            monthYearEl.textContent = `${mNames[cMonth]} ${cYear}`;
+            let firstDay = new Date(cYear, cMonth, 1).getDay();
+            let daysInM = new Date(cYear, cMonth + 1, 0).getDate();
+            let html = '';
+            let today = new Date();
+            
+            for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+            
+            for (let i = 1; i <= daysInM; i++) {
+                let isT = (i === today.getDate() && cMonth === today.getMonth() && cYear === today.getFullYear()) ? 'today' : '';
+                let ds = `${cYear}-${cMonth}-${i}`;
+                let ev = calendarEvents[ds] ? `<div class="event-tag" title="${calendarEvents[ds]}">${calendarEvents[ds]}</div>` : '';
+                html += `<div class="${isT}" onclick="addCalendarEvent('${ds}')"><span>${i}</span>${ev}</div>`;
+            }
+            daysContainer.innerHTML = html;
+        }
+
+        window.addCalendarEvent = function(ds) {
+            let ev = prompt(`Add an event:\n(Leave blank to delete)`, calendarEvents[ds] || '');
+            if (ev !== null) { 
+                ev.trim() === '' ? delete calendarEvents[ds] : calendarEvents[ds] = ev.trim();
+                localStorage.setItem('eduEvents', JSON.stringify(calendarEvents)); 
+                renderCalendar(); 
+            }
+        };
+        
+        const prevBtn = document.getElementById('prev-month');
+        const nextBtn = document.getElementById('next-month');
+        const todayBtn = document.getElementById('today-btn');
+        
+        if(prevBtn) prevBtn.onclick = () => { cMonth--; if(cMonth<0){cMonth=11;cYear--;} renderCalendar(); };
+        if(nextBtn) nextBtn.onclick = () => { cMonth++; if(cMonth>11){cMonth=0;cYear++;} renderCalendar(); };
+        if(todayBtn) todayBtn.onclick = () => { cMonth = new Date().getMonth(); cYear = new Date().getFullYear(); renderCalendar(); };
+        
+        renderCalendar();
+
+        const quotes = [
+            {t:"Success is no accident. It is hard work...", a:"Pelé"}, 
+            {t:"Education is the most powerful weapon...", a:"Nelson Mandela"}, 
+            {t:"The beautiful thing about learning is that no one can take it away from you.", a:"B.B. King"}
+        ];
+        let rq = quotes[Math.floor(Math.random() * quotes.length)];
+        
+        if(document.getElementById('random-quote-text')) { 
+            document.getElementById('random-quote-text').textContent = `"${rq.t}"`; 
+            document.getElementById('random-quote-author').textContent = "— " + rq.a; 
+        }
+        
+        if(document.getElementById('votd-text')) {
+            fetch('https://beta.ourmanna.com/api/v1/get?format=json&order=random')
+            .then(r=>r.json())
+            .then(data=>{
+                document.getElementById('votd-text').textContent = `"${data.verse.details.text}"`; 
+                document.getElementById('votd-ref').textContent = "— " + data.verse.details.reference;
+            }).catch(()=> {
+                document.getElementById('votd-text').textContent = '"I can do all things through Christ who strengthens me."';
+            });
+        }
+
+        // --- EXAM LOGIC ---
+        window.setExamDate = function(exam, val) {
+            const display = document.getElementById(`${exam}-days`);
+            if(!display) return;
+            if (val) {
+                const target = new Date(val); 
+                const today = new Date(); 
+                today.setHours(0,0,0,0); 
+                target.setHours(0,0,0,0);
+                const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+                display.textContent = diffDays >= 0 ? diffDays : 0;
+            } else { 
+                display.textContent = '--'; 
+            }
+            saveDashboardState();
+        }
+
+        // --- ADD & DELETE FUNCTIONS ---
+        function attachStickyListener(note) {
+            note.addEventListener('blur', function() {
+                if(this.textContent.trim() === '') { 
+                    this.classList.add('fade-out'); 
+                    setTimeout(() => { this.remove(); saveDashboardState(); }, 300); 
+                }
+            });
+        }
+
+        window.addStickyNote = function() {
+            const text = document.getElementById('new-sticky-text').value; 
+            if(!text) return;
+            const colors = ['#FFF3CD', '#D1E7DD', '#F8D7DA', '#cff4fc', '#e2e3e5'];
+            const rc = colors[Math.floor(Math.random() * colors.length)];
+            const rr = Math.floor(Math.random() * 6) - 3; 
+            
+            const note = document.createElement('div'); 
+            note.className = 'sticky-note'; 
+            note.style = `background: ${rc}; transform: rotate(${rr}deg); color: #000;`;
+            note.contentEditable = "true"; 
+            note.textContent = text;
+            
+            attachStickyListener(note); 
+            document.getElementById('sticky-container').appendChild(note);
+            document.getElementById('new-sticky-text').value = ''; 
+            saveDashboardState();
+        }
+
+        window.addSubject = function() {
+            const name = document.getElementById('new-subject-name').value; 
+            if(!name) return;
+            const newCard = document.createElement('div'); 
+            newCard.className = 'card subject-card';
+            newCard.innerHTML = `<i class="fas fa-times card-delete delete-btn" onclick="this.parentElement.remove(); saveDashboardState();"></i><h3 contenteditable="true" class="editable">${name}</h3><p><strong>Prof:</strong> <span contenteditable="true" class="editable">TBD</span></p><p><strong>Room:</strong> <span contenteditable="true" class="editable">TBD</span></p><span class="schedule"><i class="far fa-clock"></i> <span contenteditable="true" class="editable">TBD</span></span>`;
+            document.getElementById('subject-grid').appendChild(newCard); 
+            document.getElementById('new-subject-name').value = ''; 
+            saveDashboardState();
+        }
+
+        // --- JADE LACERNA'S HYBRID GRADE CALCULATOR LOGIC ---
+        window.addCalculator = () => {
+            const container = document.getElementById('calculators-container');
+            const newCalc = document.createElement('div');
+            newCalc.className = 'card calc-card';
+            newCalc.innerHTML = `
+                <i class="fas fa-times card-delete delete-btn" onclick="this.parentElement.remove(); updateOverallGWA(); saveDashboardState();"></i>
+                <h3 contenteditable="true" class="editable" style="color: var(--primary); margin-top: 0;">New Subject</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Activity / Quiz</th><th>Score (Percentage)</th><th></th></tr></thead>
+                        <tbody class="grade-body">
+                            <tr><td><span contenteditable="true" class="editable">Quiz 1</span></td><td><input type="number" class="input-box grade-input" value="0" max="100"></td><td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); updateOverallGWA(); saveDashboardState();"></i></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn" onclick="addGradeRow(this)" style="margin-top: 15px; background: var(--secondary); color: var(--text); padding: 5px 15px; font-size: 0.8rem;">+ Add Activity / Quiz</button>
+                <div style="text-align: right; margin-top: 10px; font-size: 1.2rem; font-weight: bold;">Subject Avg: <span class="subj-avg" style="color: var(--primary);">0.00</span></div>
+            `;
+            container.appendChild(newCalc);
+            saveDashboardState();
+            updateOverallGWA();
+        }
+
+        window.addGradeRow = (btn) => {
+            const tbody = btn.previousElementSibling.querySelector('tbody');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><span contenteditable="true" class="editable">New Activity</span></td><td><input type="number" class="input-box grade-input" value="0" max="100"></td><td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); updateOverallGWA(); saveDashboardState();"></i></td>`;
+            tbody.appendChild(tr);
+            saveDashboardState();
+            updateOverallGWA();
+        }
+
+        window.updateOverallGWA = () => {
+            const calculators = document.querySelectorAll('.calc-card');
+            let totalGWA = 0;
+            let validSubjects = 0;
+
+            calculators.forEach(calc => {
+                const inputs = calc.querySelectorAll('.grade-input');
+                let subjTotal = 0;
+                let validInputs = 0;
+                
+                inputs.forEach(input => {
+                    const val = parseFloat(input.value);
+                    if(!isNaN(val)) { subjTotal += val; validInputs++; }
+                });
+
+                let subjAvg = validInputs > 0 ? (subjTotal / validInputs) : 0;
+                const avgDisplay = calc.querySelector('.subj-avg');
+                if (avgDisplay) avgDisplay.textContent = subjAvg.toFixed(2);
+
+                if (validInputs > 0) { totalGWA += subjAvg; validSubjects++; }
+            });
+
+            const overallDisplay = document.getElementById('overall-gwa');
+            if (overallDisplay) {
+                overallDisplay.textContent = validSubjects > 0 ? (totalGWA / validSubjects).toFixed(2) : "0.00";
+            }
+        }
+
+        // --- JERON INFANTADO'S TASK LOGIC ---
+        let tCount = Date.now();
+        window.addTask = function() {
+            const n = document.getElementById('new-task-name').value;
+            const s = document.getElementById('new-task-subject').value;
+            const d = document.getElementById('new-task-date').value; 
+            if(!n) return;
+            
+            const tr = document.createElement('tr'); 
+            tr.setAttribute('data-id', tCount++);
+            tr.innerHTML = `<td class="task-name">${n}</td><td>${s || 'N/A'}</td><td class="task-date">${d || 'No Date'}</td><td><span class="status-badge pending" onclick="toggleStatus(this)">Pending</span></td><td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); updateTaskProgress(); saveDashboardState();"></i></td>`;
+            document.getElementById('task-body').appendChild(tr);
+            
+            document.getElementById('new-task-name').value = ''; 
+            document.getElementById('new-task-subject').value = ''; 
+            document.getElementById('new-task-date').value = '';
+            sortTasks(); 
+            saveDashboardState(); 
+            updateTaskProgress();
+        }
+
+        window.toggleStatus = function(badge) {
+            if (badge.classList.contains('pending')) { 
+                badge.className = 'status-badge done'; 
+                badge.textContent = 'Done'; 
+            }
+            else if (badge.classList.contains('done')) { 
+                badge.className = 'status-badge late'; 
+                badge.textContent = 'Late'; 
+            }
+            else { 
+                badge.className = 'status-badge pending'; 
+                badge.textContent = 'Pending'; 
+            }
+            saveDashboardState(); 
+            updateTaskProgress();
+        }
+
+        window.sortTasks = function() {
+            const tb = document.getElementById('task-body');
+            if(!tb) return;
+            const rows = Array.from(tb.querySelectorAll('tr'));
+            const sb = document.getElementById('sort-tasks').value;
+            
+            rows.sort((a, b) => {
+                if (sb === 'name') return a.querySelector('.task-name').textContent.localeCompare(b.querySelector('.task-name').textContent);
+                if (sb === 'date') {
+                    let dA = a.querySelector('.task-date').textContent;
+                    let dB = b.querySelector('.task-date').textContent;
+                    if(dA === 'No Date') return 1; 
+                    if(dB === 'No Date') return -1; 
+                    return new Date(dA) - new Date(dB);
+                }
+                return parseInt(a.getAttribute('data-id')) - parseInt(b.getAttribute('data-id'));
+            });
+            
+            rows.forEach(r => tb.appendChild(r)); 
+            saveDashboardState();
+        }
+
+        window.addSelfCare = function() {
+            const val = document.getElementById('new-care-item').value; 
+            if(!val) return;
+            const li = document.createElement('li'); 
+            li.innerHTML = `✨ ${val} <i class="fas fa-times delete-btn" style="float:right;" onclick="event.stopPropagation(); this.parentElement.remove(); saveDashboardState();"></i>`;
+            li.onclick = function() { 
+                this.classList.toggle('completed'); 
+                saveDashboardState(); 
+            };
+            document.getElementById('wellness-list').appendChild(li); 
+            document.getElementById('new-care-item').value = ''; 
+            saveDashboardState();
+        }
+
+        // --- FRANCIS RYAN MARCOJOS'S BUDGET LOGIC ---
+        window.addBudgetItem = function() {
+            const type = document.getElementById('budget-type').value;
+            const desc = document.getElementById('budget-desc').value;
+            const amount = parseFloat(document.getElementById('budget-amount').value);
+
+            if(!desc || isNaN(amount)) return;
+
+            const tr = document.createElement('tr');
+            const isIncome = type === 'income';
+            const typeColor = isIncome ? 'var(--secondary)' : 'var(--danger)';
+            const typeText = isIncome ? 'Income' : 'Expense';
+            const operator = isIncome ? '+' : '-';
+            
+            // Get exact date of input
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            tr.innerHTML = `
+                <td><span style="color: #888; font-size: 0.85rem;">${dateStr}</span></td>
+                <td><span style="color: ${typeColor}; font-weight: bold;">${typeText}</span></td>
+                <td><span contenteditable="true" class="editable">${desc}</span></td>
+                <td><span class="budget-amt" data-type="${type}" data-val="${amount}">${operator}₱${amount.toFixed(2)}</span></td>
+                <td><i class="fas fa-trash delete-btn" onclick="this.parentElement.parentElement.remove(); updateBudgetTotals(); saveDashboardState();"></i></td>
+            `;
+
+            document.getElementById('budget-body').appendChild(tr);
+            document.getElementById('budget-desc').value = '';
+            document.getElementById('budget-amount').value = '';
+
+            updateBudgetTotals();
+            saveDashboardState();
+        }
+
+        window.updateBudgetTotals = function() {
+            const rows = document.querySelectorAll('#budget-body tr');
+            let income = 0;
+            let expense = 0;
+
+            rows.forEach(row => {
+                const amtSpan = row.querySelector('.budget-amt');
+                if (amtSpan) {
+                    const val = parseFloat(amtSpan.getAttribute('data-val'));
+                    const type = amtSpan.getAttribute('data-type');
+                    if (type === 'income') income += val;
+                    if (type === 'expense') expense += val;
+                }
+            });
+
+            const balance = income - expense;
+
+            const incEl = document.getElementById('total-income');
+            const expEl = document.getElementById('total-expense');
+            const balEl = document.getElementById('total-balance');
+
+            if(incEl) incEl.textContent = `₱${income.toFixed(2)}`;
+            if(expEl) expEl.textContent = `₱${expense.toFixed(2)}`;
+            if(balEl) {
+                balEl.textContent = `₱${balance.toFixed(2)}`;
+                balEl.style.color = balance >= 0 ? 'var(--primary)' : 'var(--danger)';
+            }
+        }
+
+        // --- FOCUS TIMER & AMBIENT SOUNDS ---
+        const timerDisplay = document.getElementById('timer-display');
+        const alarm = document.getElementById('alarmSound');
+        
+        let initialTime = 25 * 60; 
+        let timeLeft = initialTime; 
+        let timerId = null;
+
+        function parseAndSetTimer(text) {
+            if(timerId) { clearInterval(timerId); timerId = null; } 
+            
+            // Clean the input to only allow numbers and colon
+            let cleanText = text.replace(/[^0-9:]/g, '');
+            let parts = cleanText.split(':');
+            let m = 0, s = 0;
+            
+            if (parts.length >= 2) { 
+                m = parseInt(parts[0]) || 0; 
+                s = parseInt(parts[1]) || 0; 
+            } 
+            else if (parts.length === 1) { 
+                m = parseInt(parts[0]) || 0; 
+                s = 0; 
+            }
+            
+            if (s > 59) { 
+                m += Math.floor(s/60); 
+                s = s % 60; 
+            } 
+            
+            initialTime = (m * 60) + s; 
+            if (initialTime <= 0) initialTime = 25 * 60; 
+            timeLeft = initialTime; 
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() { 
+            if(timerDisplay) {
+                timerDisplay.textContent = `${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(timeLeft%60).padStart(2,'0')}`; 
+            }
+        }
+        
+        if(timerDisplay) {
+            // Select all text on click for easy typing
+            timerDisplay.addEventListener('focus', function() {
+                let range = document.createRange();
+                range.selectNodeContents(this);
+                let sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            });
+            
+            timerDisplay.addEventListener('blur', function() { 
+                parseAndSetTimer(this.innerText); 
+            });
+            
+            timerDisplay.addEventListener('keydown', function(e) { 
+                if (e.key === 'Enter') { 
+                    e.preventDefault(); 
+                    this.blur(); 
+                }
+            });
+        }
+
+        const startBtn = document.getElementById('start-btn');
+        if(startBtn) {
+            startBtn.onclick = () => { 
+                if(!timerId) timerId = setInterval(() => { 
+                    if(timeLeft > 0) { 
+                        timeLeft--; 
+                        updateTimerDisplay(); 
+                    } 
+                    else { 
+                        clearInterval(timerId); 
+                        timerId=null; 
+                        alarm.play().catch(e => console.log("Audio play failed:", e)); 
+                        alert('LOUD ALARM: Time is up!'); 
+                    } 
+                }, 1000); 
+            };
+        }
+        
+        const pauseBtn = document.getElementById('pause-btn');
+        if(pauseBtn) {
+            pauseBtn.onclick = () => { clearInterval(timerId); timerId = null; };
+        }
+        
+        const resetBtn = document.getElementById('reset-btn');
+        if(resetBtn) {
+            resetBtn.onclick = () => { clearInterval(timerId); timerId = null; timeLeft = initialTime; updateTimerDisplay(); };
+        }
+
+        const audios = { 
+            rain: document.getElementById('audio-rain'), 
+            cafe: document.getElementById('audio-cafe'), 
+            stream: document.getElementById('audio-stream') 
+        };
+        let currentAmbient = null;
+
+        window.toggleAmbient = function(type, btnElement) {
+            if(currentAmbient && currentAmbient !== type) { 
+                audios[currentAmbient].pause(); 
+                document.querySelectorAll('.ambient-btn').forEach(b => b.classList.remove('active')); 
+            }
+            
+            if(currentAmbient === type) { 
+                audios[type].pause(); 
+                currentAmbient = null; 
+                btnElement.classList.remove('active'); 
+            } 
+            else { 
+                let playPromise = audios[type].play(); 
+                if (playPromise !== undefined) {
+                    playPromise.then(_ => {
+                        currentAmbient = type; 
+                        btnElement.classList.add('active'); 
+                    }).catch(error => {
+                        alert("Audio blocked by browser. Please interact with the page (click anywhere) first!");
+                    });
+                }
+            }
+        }
+
+        const notesArea = document.getElementById('quick-notes');
+        if(notesArea) {
+            if(localStorage.getItem('eduNotes')) notesArea.value = localStorage.getItem('eduNotes');
+            notesArea.addEventListener('input', () => localStorage.setItem('eduNotes', notesArea.value));
+        }
+
+        // Initialize the app state
+        loadDashboardState();
+    </script>
+</body>
+</html>
